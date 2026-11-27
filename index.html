@@ -602,6 +602,19 @@
       line-height: 1.58;
     }
 
+    .finding-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 1.25rem;
+    }
+
+    .finding-links .button {
+      min-height: 2.65rem;
+      padding-inline: 0.9rem;
+      font-size: 0.82rem;
+    }
+
     .project-sidebar {
       display: grid;
       align-content: start;
@@ -1158,8 +1171,11 @@
                 <div class="finding">
                   <strong>R² 0.65 → 0.77</strong>
                   <span>
-                    Adding continent indicators improved the fit; the adjusted income
-                    slope remained positive at 10.7 years per ten-fold GDP difference.
+                    Adding continent indicators raised R² from 0.65 to 0.77. These
+                    indicators capture broad regional context—such as geography,
+                    institutions, and health-system differences—rather than a causal
+                    effect of continent itself. The adjusted income slope remained
+                    positive at 10.7 years per ten-fold GDP difference.
                   </span>
                 </div>
                 <div class="finding">
@@ -1170,6 +1186,14 @@
                     +15.7 in Africa, and +13.2 in Europe.
                   </span>
                 </div>
+              </div>
+              <div class="finding-links" aria-label="Project code links">
+                <a class="button button-primary" href="https://github.com/MoZengYe/CISC7204-mc659583-data-science-project/blob/main/analysis.ipynb" target="_blank" rel="noopener noreferrer">
+                  Open executed notebook <span aria-hidden="true">↗</span>
+                </a>
+                <a class="button" href="https://github.com/MoZengYe/CISC7204-mc659583-data-science-project/blob/main/analysis.py" target="_blank" rel="noopener noreferrer">
+                  View Python script <span aria-hidden="true">↗</span>
+                </a>
               </div>
             </div>
 
