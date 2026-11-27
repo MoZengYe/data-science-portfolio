@@ -49,16 +49,10 @@ the URL will be `https://mozengye.github.io/`.
   `https://github.com/MoZengYe/CISC7204-mc659583-data-science-project`
 - Assignment 01 bonus:
   `https://github.com/MoZengYe/CISC7204Data-Visualization-assignment01-MoZengYe`
+- Assignment 02 bonus:
+  `https://github.com/MoZengYe/CISC7204-Assignment-02`
 
-Assignment 02 is currently marked **link pending upload**. After publishing that
-repository, replace the `<span class="pending-label">…</span>` in the Assignment 02
-card with a real link:
-
-```html
-<a class="bonus-link" href="https://github.com/MoZengYe/YOUR-ASSIGNMENT-02-REPO" target="_blank" rel="noopener noreferrer">
-  Open Assignment 02 repository <span aria-hidden="true">↗</span>
-</a>
-```
+All three repository links are public and are used directly by the page.
 
 ## Content and image provenance
 
