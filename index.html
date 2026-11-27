@@ -1,0 +1,1427 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mo Zengye's data science portfolio: a reproducible analysis of income, geography, and life expectancy using openly licensed Gapminder data.">
+  <meta name="theme-color" content="#f3efe5">
+  <title>Mo Zengye — Data Science Portfolio</title>
+  <style>
+    :root {
+      --bg: #f3efe5;
+      --surface: #fffdf7;
+      --surface-soft: #e9e4d8;
+      --ink: #172622;
+      --muted: #596762;
+      --line: #d4cebf;
+      --accent: #0e5d5b;
+      --accent-deep: #123e3c;
+      --accent-soft: #d8e7e3;
+      --warm: #c65f36;
+      --gold: #b28619;
+      --dark: #142d2b;
+      --dark-text: #f5f0e5;
+      --white: #fffdf8;
+      --shadow: 0 18px 50px rgba(25, 42, 38, 0.09);
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Avenir Next", Avenir, "Segoe UI", Helvetica, Arial, sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --radius: 1.25rem;
+      --content: 1180px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #101817;
+      --surface: #182321;
+      --surface-soft: #22302d;
+      --ink: #edf1e9;
+      --muted: #b3c0b9;
+      --line: #35433f;
+      --accent: #78bdb3;
+      --accent-deep: #a4d6ce;
+      --accent-soft: #243d38;
+      --warm: #e58a61;
+      --gold: #dfb84e;
+      --dark: #0b1211;
+      --dark-text: #eef3eb;
+      --white: #17211f;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 6rem;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 88% 10%, rgba(198, 95, 54, 0.09), transparent 28rem),
+        radial-gradient(circle at 3% 36%, rgba(14, 93, 91, 0.08), transparent 30rem),
+        var(--bg);
+      font-family: var(--sans);
+      font-size: 1.03rem;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      color: inherit;
+      font: inherit;
+    }
+
+    p,
+    li {
+      max-width: 72ch;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      margin: 0;
+      line-height: 1.08;
+      text-wrap: balance;
+    }
+
+    h1,
+    h2 {
+      font-family: var(--serif);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+    }
+
+    h3,
+    h4 {
+      font-weight: 650;
+    }
+
+    ::selection {
+      color: var(--white);
+      background: var(--accent);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--warm);
+      outline-offset: 4px;
+      border-radius: 0.25rem;
+    }
+
+    .skip-link {
+      position: fixed;
+      left: 1rem;
+      top: -6rem;
+      z-index: 100;
+      padding: 0.8rem 1.1rem;
+      color: var(--white);
+      background: var(--accent-deep);
+      border-radius: 0.5rem;
+    }
+
+    .skip-link:focus {
+      top: 1rem;
+    }
+
+    .container {
+      width: min(calc(100% - 2.5rem), var(--content));
+      margin-inline: auto;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(16px);
+    }
+
+    .nav {
+      min-height: 4.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.8rem;
+      min-width: 0;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 2.35rem;
+      height: 2.35rem;
+      color: var(--white);
+      background: var(--accent-deep);
+      border-radius: 50%;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: -0.04em;
+    }
+
+    html[data-theme="dark"] .brand-mark {
+      color: #10201e;
+      background: var(--accent);
+    }
+
+    .brand-copy {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-copy span {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 1.35rem;
+      margin-left: auto;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+
+    .nav-links a {
+      position: relative;
+      padding-block: 0.35rem;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 100%;
+      bottom: 0;
+      height: 1px;
+      background: var(--accent);
+      transition: right 180ms ease;
+    }
+
+    .nav-links a:hover::after {
+      right: 0;
+    }
+
+    .icon-button {
+      display: grid;
+      place-items: center;
+      width: 2.65rem;
+      height: 2.65rem;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .icon-button:hover {
+      border-color: var(--accent);
+    }
+
+    .icon-button svg {
+      width: 1.1rem;
+      height: 1.1rem;
+    }
+
+    .hero {
+      padding-block: clamp(4rem, 9vw, 8.5rem) clamp(4.5rem, 8vw, 7rem);
+    }
+
+    .hero-grid {
+      display: grid;
+      gap: clamp(3rem, 7vw, 6rem);
+      align-items: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 1rem;
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      line-height: 1.45;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      max-width: 12ch;
+      margin-bottom: 1.5rem;
+      font-size: clamp(3.15rem, 7vw, 6.25rem);
+    }
+
+    .hero-lede {
+      max-width: 57ch;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(1.08rem, 1.6vw, 1.28rem);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 2rem;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      min-height: 3rem;
+      padding: 0.72rem 1.15rem;
+      border: 1px solid var(--line);
+      border-radius: 0.65rem;
+      background: var(--surface);
+      font-size: 0.88rem;
+      font-weight: 650;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .button-primary {
+      color: var(--white);
+      background: var(--accent-deep);
+      border-color: var(--accent-deep);
+    }
+
+    .button-primary:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    html[data-theme="dark"] .button-primary {
+      color: #10211e;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem 1.4rem;
+      margin-top: 2.2rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .hero-meta span::before {
+      content: "";
+      width: 0.4rem;
+      height: 0.4rem;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .evidence-card {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(1.5rem, 4vw, 2.5rem);
+      color: var(--dark-text);
+      background: var(--dark);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 1.5rem;
+      box-shadow: var(--shadow);
+      isolation: isolate;
+    }
+
+    .evidence-card::before {
+      content: "";
+      position: absolute;
+      width: 22rem;
+      height: 22rem;
+      right: -10rem;
+      top: -11rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 3rem rgba(255, 255, 255, 0.035),
+        0 0 0 6rem rgba(255, 255, 255, 0.025);
+      z-index: -1;
+    }
+
+    .evidence-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 2.25rem;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .evidence-label span:last-child {
+      color: #9dc6bf;
+    }
+
+    .evidence-stat + .evidence-stat {
+      margin-top: 1.6rem;
+      padding-top: 1.6rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.17);
+    }
+
+    .evidence-number {
+      display: block;
+      margin-bottom: 0.35rem;
+      color: #f3c277;
+      font-family: var(--serif);
+      font-size: clamp(3.4rem, 7vw, 5.2rem);
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+    }
+
+    .evidence-stat p {
+      max-width: 33ch;
+      margin: 0;
+      color: #d5dfda;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .evidence-note {
+      margin: 2.2rem 0 0;
+      color: #9bb0a9;
+      font-size: 0.73rem;
+      line-height: 1.55;
+    }
+
+    .section {
+      padding-block: clamp(4.5rem, 8vw, 7.5rem);
+    }
+
+    .section-rule {
+      border-top: 1px solid var(--line);
+      padding-top: 1.1rem;
+    }
+
+    .section-heading {
+      display: grid;
+      gap: 1rem 3rem;
+      margin-bottom: clamp(2.7rem, 5vw, 4rem);
+    }
+
+    .section-heading h2 {
+      max-width: 15ch;
+      font-size: clamp(2.35rem, 5vw, 4.25rem);
+    }
+
+    .section-heading > p {
+      align-self: end;
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .project-shell {
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .project-top {
+      padding: clamp(1.5rem, 4vw, 3.25rem);
+      padding-bottom: clamp(1.8rem, 4vw, 2.75rem);
+    }
+
+    .project-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 1.2rem;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .project-meta > span {
+      padding: 0.35rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 99rem;
+    }
+
+    .project-meta .status {
+      color: var(--white);
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    html[data-theme="dark"] .project-meta .status {
+      color: #10211e;
+    }
+
+    .project-title {
+      max-width: 16ch;
+      font-family: var(--serif);
+      font-size: clamp(2.2rem, 5vw, 4.15rem);
+      font-weight: 500;
+      letter-spacing: -0.035em;
+    }
+
+    .project-deck {
+      max-width: 69ch;
+      margin: 1.3rem 0 0;
+      color: var(--muted);
+      font-size: clamp(1.02rem, 1.45vw, 1.17rem);
+    }
+
+    .project-question {
+      display: grid;
+      gap: 0.6rem;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .project-question h3,
+    .project-copy h3,
+    .sidebar-card h3,
+    .skills h3,
+    .bonus-card h3 {
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+
+    .project-question p {
+      margin: 0;
+      max-width: 79ch;
+      font-family: var(--serif);
+      font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+      line-height: 1.45;
+    }
+
+    .project-body {
+      display: grid;
+      gap: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .project-copy {
+      padding: clamp(1.5rem, 4vw, 3.25rem);
+    }
+
+    .project-copy h4 {
+      margin: 1.8rem 0 0.7rem;
+      font-family: var(--serif);
+      font-size: 1.42rem;
+      font-weight: 500;
+    }
+
+    .project-copy h4:first-child {
+      margin-top: 0;
+    }
+
+    .project-copy p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .finding-stack {
+      display: grid;
+      gap: 0.9rem;
+      margin-top: 1.25rem;
+    }
+
+    .finding {
+      display: grid;
+      grid-template-columns: minmax(5.4rem, 0.33fr) 1fr;
+      gap: 1rem;
+      align-items: baseline;
+      padding: 1rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .finding:last-child {
+      padding-bottom: 0;
+    }
+
+    .finding strong {
+      color: var(--warm);
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .finding span {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.58;
+    }
+
+    .project-sidebar {
+      display: grid;
+      align-content: start;
+      gap: 1rem;
+      padding: clamp(1.1rem, 3vw, 2rem);
+      background: var(--surface-soft);
+      border-top: 1px solid var(--line);
+    }
+
+    .sidebar-card {
+      padding: 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 0.8rem;
+    }
+
+    .sidebar-card p {
+      margin: 0.65rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .sidebar-card a {
+      color: var(--accent);
+      font-weight: 650;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+
+    .repo-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      width: 100%;
+      margin-top: 0.8rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.9rem;
+    }
+
+    .repo-link span {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.9rem;
+    }
+
+    .tag {
+      padding: 0.2rem 0.55rem;
+      color: var(--muted);
+      background: var(--surface-soft);
+      border-radius: 99rem;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+    }
+
+    .chart-feature {
+      margin: 0;
+      padding: clamp(0.8rem, 2.2vw, 1.4rem);
+      background: #f7f4ec;
+      border-top: 1px solid var(--line);
+    }
+
+    .chart-feature img {
+      width: 100%;
+      border: 1px solid #ddd7c9;
+      border-radius: 0.6rem;
+      background: #fffefb;
+    }
+
+    .figure-link {
+      display: block;
+      border-radius: 0.6rem;
+      cursor: zoom-in;
+    }
+
+    .figure-link:hover img {
+      border-color: var(--accent);
+    }
+
+    .chart-feature figcaption {
+      display: grid;
+      gap: 0.35rem;
+      margin-top: 0.9rem;
+      color: #4f5c57;
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+
+    .chart-feature figcaption strong {
+      color: #1e2b28;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .chart-feature figcaption a {
+      color: #21636a;
+      font-weight: 650;
+      width: fit-content;
+    }
+
+    .chart-grid {
+      display: grid;
+      gap: 1rem;
+      padding: 1rem;
+      background: #f7f4ec;
+      border-top: 1px solid var(--line);
+    }
+
+    .chart-grid .chart-feature {
+      padding: 0;
+      border: 0;
+    }
+
+    .chart-grid .chart-feature figcaption {
+      max-width: 55ch;
+    }
+
+    .about-grid {
+      display: grid;
+      gap: clamp(2.5rem, 6vw, 5rem);
+    }
+
+    .about-copy h2 {
+      max-width: 13ch;
+      margin-bottom: 1.5rem;
+      font-size: clamp(2.35rem, 5vw, 4.25rem);
+    }
+
+    .about-copy p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .about-copy p + p {
+      margin-top: 1rem;
+    }
+
+    .skills {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .skill-group {
+      min-height: 11rem;
+      padding: 1.3rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 0.85rem;
+    }
+
+    .skill-group h3 {
+      min-height: 2.4rem;
+      margin-bottom: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .skill-group p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.89rem;
+    }
+
+    .bonus-section {
+      color: var(--dark-text);
+      background: var(--dark);
+    }
+
+    .bonus-section .eyebrow {
+      color: #9fcfc6;
+    }
+
+    .bonus-section .section-heading > p {
+      color: #bdcbc5;
+    }
+
+    .bonus-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .bonus-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 19rem;
+      padding: clamp(1.5rem, 3.5vw, 2.4rem);
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 1rem;
+    }
+
+    .bonus-card::after {
+      content: attr(data-index);
+      position: absolute;
+      right: -0.2rem;
+      bottom: -2.8rem;
+      color: rgba(255, 255, 255, 0.055);
+      font-family: var(--serif);
+      font-size: 12rem;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .bonus-card h3 {
+      color: #f3c277;
+    }
+
+    .bonus-card h4 {
+      max-width: 15ch;
+      margin: 1rem 0 0.8rem;
+      color: var(--dark-text);
+      font-family: var(--serif);
+      font-size: clamp(1.65rem, 3vw, 2.25rem);
+      font-weight: 500;
+    }
+
+    .bonus-card p {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 1.5rem;
+      color: #becdc7;
+      font-size: 0.92rem;
+    }
+
+    .bonus-card .bonus-link {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      width: fit-content;
+      margin-top: auto;
+      color: #f3c277;
+      font-size: 0.87rem;
+      font-weight: 700;
+    }
+
+    .pending-label {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      width: fit-content;
+      margin-top: auto;
+      padding: 0.42rem 0.65rem;
+      color: #d9e3de;
+      border: 1px dashed rgba(255, 255, 255, 0.28);
+      border-radius: 99rem;
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .bonus-note {
+      margin: 1.2rem 0 0;
+      color: #98aaa3;
+      font-size: 0.73rem;
+    }
+
+    .contact {
+      padding-block: clamp(4.5rem, 8vw, 8rem);
+    }
+
+    .contact-panel {
+      display: grid;
+      gap: 2rem;
+      align-items: end;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .contact h2 {
+      max-width: 11ch;
+      font-size: clamp(3rem, 7vw, 6rem);
+    }
+
+    .contact-copy p {
+      margin: 0 0 1.5rem;
+      color: var(--muted);
+    }
+
+    .contact-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+    }
+
+    .site-footer {
+      padding-block: 1.5rem 2.5rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    .footer-grid {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem 2rem;
+    }
+
+    .footer-grid p {
+      margin: 0;
+    }
+
+    .footer-grid p:last-child {
+      max-width: 52ch;
+      text-align: right;
+    }
+
+    @media (min-width: 760px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1.13fr) minmax(19rem, 0.87fr);
+      }
+
+      .section-heading {
+        grid-template-columns: 1.1fr 0.9fr;
+      }
+
+      .project-body {
+        grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 0.45fr);
+      }
+
+      .project-sidebar {
+        border-top: 0;
+        border-left: 1px solid var(--line);
+      }
+
+      .about-grid {
+        grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+        align-items: start;
+      }
+
+      .bonus-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .contact-panel {
+        grid-template-columns: minmax(0, 1.15fr) minmax(18rem, 0.85fr);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .container {
+        width: min(calc(100% - 1.4rem), var(--content));
+      }
+
+      .nav {
+        min-height: 4rem;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.55rem 0.8rem;
+        padding-block: 0.65rem;
+      }
+
+      .brand-copy span {
+        display: none;
+      }
+
+      .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        gap: 0.4rem;
+        margin-left: 0;
+        padding-top: 0.55rem;
+        border-top: 1px solid var(--line);
+      }
+
+      .nav-links a {
+        font-size: 0.77rem;
+      }
+
+      .icon-button {
+        order: 2;
+        width: 2.45rem;
+        height: 2.45rem;
+        margin-left: auto;
+      }
+
+      .hero {
+        padding-top: 3.4rem;
+      }
+
+      .skills {
+        grid-template-columns: 1fr;
+      }
+
+      .skill-group {
+        min-height: 0;
+      }
+
+      .finding {
+        grid-template-columns: 1fr;
+        gap: 0.4rem;
+      }
+
+      .footer-grid p:last-child {
+        text-align: left;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Primary navigation">
+      <a class="brand" href="#top" aria-label="Mo Zengye, back to top">
+        <span class="brand-mark" aria-hidden="true">MZ</span>
+        <span class="brand-copy">Mo Zengye <span>/ Data Science Portfolio</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a href="#bonus">Bonus</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <button class="icon-button" type="button" id="theme-toggle" aria-label="Switch to dark theme">
+        <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">Data analysis · Visualization · Reproducibility</p>
+          <h1>Public data. Clear questions. Evidence you can inspect.</h1>
+          <p class="hero-lede">
+            I’m <strong>Mo Zengye</strong>, a postgraduate student at the University of
+            Macau. I’m building a data science practice around careful data work,
+            honest visual storytelling, and analyses that another person can run.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#work">Explore the featured project</a>
+            <a class="button" href="mailto:mc65958@um.edu.mo">Get in touch</a>
+          </div>
+          <div class="hero-meta" aria-label="Portfolio summary">
+            <span>1,704 observations</span>
+            <span>142 countries</span>
+            <span>1952–2007 panel</span>
+          </div>
+        </div>
+
+        <aside class="evidence-card" aria-label="Two headline results from the featured project">
+          <div class="evidence-label">
+            <span>Evidence at a glance</span>
+            <span>Gapminder panel</span>
+          </div>
+          <div class="evidence-stat">
+            <strong class="evidence-number">0.81</strong>
+            <p>cross-country correlation between log income and life expectancy in 2007.</p>
+          </div>
+          <div class="evidence-stat">
+            <strong class="evidence-number">1.3%</strong>
+            <p>of the variation in 55-year health gains is explained by long-run GDP growth.</p>
+          </div>
+          <p class="evidence-note">
+            Same dataset. Two different questions. The contrast is the reason a
+            reproducible analysis matters.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="work">
+      <div class="container">
+        <div class="section-heading section-rule">
+          <div>
+            <p class="eyebrow">Featured project / 01</p>
+            <h2>A strong income gradient. A much weaker growth story.</h2>
+          </div>
+          <p>
+            I chose a question where a familiar correlation and a change-over-time
+            analysis lead to different conclusions. The work combines data validation,
+            regression, and comparative visualization.
+          </p>
+        </div>
+
+        <article class="project-shell" aria-labelledby="project-title">
+          <div class="project-top">
+            <div class="project-meta">
+              <span>Data analysis</span>
+              <span>Observational panel</span>
+              <span class="status">Status: Completed</span>
+            </div>
+            <h2 class="project-title" id="project-title">Income and Longevity, 1952–2007</h2>
+            <p class="project-deck">
+              A reproducible study of 142 countries that separates a cross-sectional
+              income–health gradient from the question of whether income growth actually
+              translated into longer lives.
+            </p>
+            <div class="project-question">
+              <h3>Research question</h3>
+              <p>
+                How strongly was national income associated with life expectancy across
+                countries in 2007—and did countries with faster income growth between
+                1952 and 2007 achieve larger health gains?
+              </p>
+            </div>
+          </div>
+
+          <figure class="chart-feature" id="visualisation-1">
+            <a class="figure-link" href="images/01_income_vs_life_expectancy_2007.png" target="_blank" rel="noopener" title="Open Visualization 1 at full size">
+              <img
+                src="images/01_income_vs_life_expectancy_2007.png"
+                width="3985"
+                height="2482"
+                alt="Bubble chart showing life expectancy rising with GDP per capita in 2007, with countries coloured by continent and bubble size indicating population."
+                decoding="async"
+              >
+            </a>
+            <figcaption>
+              <strong>Visualization 01 · 2007 cross-section</strong>
+              <span>
+                GDP per capita is on a log scale. Bubble area scales with population;
+                the dashed line is the pooled OLS fit. The plot shows a clear income
+                gradient, but not proof that income causes longer life.
+              </span>
+              <a href="images/01_income_vs_life_expectancy_2007.png">View full-size figure ↗</a>
+            </figcaption>
+          </figure>
+
+          <div class="project-body">
+            <div class="project-copy">
+              <h4>Approach</h4>
+              <p>
+                I validated the balanced 1,704-row panel, modelled 2007 life expectancy
+                against <code>log10(GDP per capita)</code>, then added continent
+                indicators. Separately, I computed each country’s GDP compound annual
+                growth rate and its 55-year change in life expectancy. This keeps the
+                cross-sectional question separate from the change question.
+              </p>
+
+              <h4>Findings</h4>
+              <div class="finding-stack">
+                <div class="finding">
+                  <strong>r = 0.81</strong>
+                  <span>
+                    In 2007, each ten-fold difference in GDP per capita was associated
+                    with 16.6 more years of life expectancy (R² = 0.65).
+                  </span>
+                </div>
+                <div class="finding">
+                  <strong>R² 0.65 → 0.77</strong>
+                  <span>
+                    Adding continent indicators improved the fit; the adjusted income
+                    slope remained positive at 10.7 years per ten-fold GDP difference.
+                  </span>
+                </div>
+                <div class="finding">
+                  <strong>r = 0.11</strong>
+                  <span>
+                    GDP growth and health gains over 55 years were only weakly related
+                    (p = 0.175; R² = 0.013). Average gains were +24.4 years in Asia,
+                    +15.7 in Africa, and +13.2 in Europe.
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <aside class="project-sidebar" aria-label="Project details">
+              <div class="sidebar-card">
+                <h3>Limitation</h3>
+                <p>
+                  This is observational country-level data. The analysis cannot
+                  establish that income causes better health, and national averages
+                  conceal inequality within countries. The panel also ends in 2007.
+                </p>
+              </div>
+              <div class="sidebar-card">
+                <h3>Data &amp; methods</h3>
+                <p>
+                  Gapminder five-year panel, openly licensed and bundled with the
+                  project. Python, pandas, statsmodels, SciPy, Matplotlib, and Seaborn.
+                </p>
+                <a class="repo-link" href="https://github.com/MoZengYe/CISC7204-mc659583-data-science-project" target="_blank" rel="noopener noreferrer">
+                  <span>View code &amp; README</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+              <div class="sidebar-card">
+                <h3>Stack</h3>
+                <div class="tag-list" aria-label="Project tools">
+                  <span class="tag">Python</span>
+                  <span class="tag">pandas</span>
+                  <span class="tag">statsmodels</span>
+                  <span class="tag">SciPy</span>
+                  <span class="tag">Matplotlib</span>
+                  <span class="tag">Seaborn</span>
+                  <span class="tag">Jupyter</span>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <div class="chart-grid">
+            <figure class="chart-feature" id="visualisation-2">
+              <a class="figure-link" href="images/02_income_growth_vs_life_expectancy_gain.png" target="_blank" rel="noopener" title="Open Visualization 2 at full size">
+                <img
+                  src="images/02_income_growth_vs_life_expectancy_gain.png"
+                  width="3985"
+                  height="2482"
+                  alt="Scatter plot showing little relationship between long-run GDP growth and life-expectancy gains, with countries coloured by continent."
+                  decoding="async"
+                >
+              </a>
+              <figcaption>
+                <strong>Visualization 02 · Growth vs health gains</strong>
+                <span>
+                  Countries that grew faster did not consistently achieve larger
+                  health gains. Oman and Zimbabwe mark the extremes.
+                </span>
+                <a href="images/02_income_growth_vs_life_expectancy_gain.png">View full-size figure ↗</a>
+              </figcaption>
+            </figure>
+
+            <figure class="chart-feature" id="visualisation-3">
+              <a class="figure-link" href="images/03_life_expectancy_by_continent.png" target="_blank" rel="noopener" title="Open Visualization 3 at full size">
+                <img
+                  src="images/03_life_expectancy_by_continent.png"
+                  width="4027"
+                  height="2551"
+                  alt="Two-panel chart showing life expectancy in 2007 and changes from 1952 to 2007 by continent, with medians and country-level dots."
+                  decoding="async"
+                >
+              </a>
+              <figcaption>
+                <strong>Visualization 03 · Regional distribution</strong>
+                <span>
+                  The 2007 regional divide and the uneven spread of gains remain visible
+                  when all 142 country observations are retained.
+                </span>
+                <a href="images/03_life_expectancy_by_continent.png">View full-size figure ↗</a>
+              </figcaption>
+            </figure>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="container">
+        <div class="about-grid">
+          <div class="about-copy">
+            <p class="eyebrow">About me</p>
+            <h2>Curious about the story the data can actually support.</h2>
+            <p>
+              I am a postgraduate student at the University of Macau with a growing
+              focus on data science. I enjoy moving from a broad question to a clean,
+              checkable analysis: inspect the data, test the pattern, show the
+              uncertainty, and explain what the result does—and does not—mean.
+            </p>
+            <p>
+              My current interests include exploratory data analysis, statistical
+              communication, reproducible notebooks, and visual design for public-facing
+              evidence. This portfolio is a record of that practice.
+            </p>
+          </div>
+
+          <div class="skills" aria-label="Technical skills">
+            <div class="skill-group">
+              <h3>Programming &amp; data</h3>
+              <p>Python, pandas, NumPy, data validation, cleaning, joins, and feature preparation.</p>
+            </div>
+            <div class="skill-group">
+              <h3>Statistics &amp; modeling</h3>
+              <p>Exploratory analysis, descriptive statistics, correlation, OLS regression, and model interpretation.</p>
+            </div>
+            <div class="skill-group">
+              <h3>Visualization</h3>
+              <p>Matplotlib, Seaborn, Folium, Dash, accessible chart design, and data storytelling.</p>
+            </div>
+            <div class="skill-group">
+              <h3>Reproducibility &amp; workflow</h3>
+              <p>Jupyter, GitHub, technical documentation, dependency management, and GitHub Pages.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section bonus-section" id="bonus">
+      <div class="container">
+        <div class="section-heading section-rule">
+          <div>
+            <p class="eyebrow">Additional CISC7204 work</p>
+            <h2>Bonus evidence from the course lab sequence.</h2>
+          </div>
+          <p>
+            These repositories document the progression behind the featured project:
+            regression workflow in Assignment 01 and a wider range of chart and
+            geospatial tools in Assignment 02.
+          </p>
+        </div>
+
+        <div class="bonus-grid">
+          <article class="bonus-card" data-index="01">
+            <h3>Assignment 01</h3>
+            <h4>Data preparation and regression workflow</h4>
+            <p>
+              Course exercises covering importing, wrangling, exploratory analysis,
+              linear and polynomial regression, regularisation, and model evaluation.
+            </p>
+            <a class="bonus-link" href="https://github.com/MoZengYe/CISC7204Data-Visualization-assignment01-MoZengYe" target="_blank" rel="noopener noreferrer">
+              Open Assignment 01 repository <span aria-hidden="true">↗</span>
+            </a>
+          </article>
+
+          <article class="bonus-card" data-index="02">
+            <h3>Assignment 02</h3>
+            <h4>Static, geospatial and interactive visualization</h4>
+            <p>
+              A practical sequence across Matplotlib and Seaborn charts, Folium maps,
+              marker layers, and Dash dashboards. The local submission is complete;
+              its public repository link will be added after upload.
+            </p>
+            <!-- After publishing Assignment 02, replace this pending label with a real repository link. -->
+            <span class="pending-label">Assignment 02 link pending upload</span>
+          </article>
+        </div>
+        <p class="bonus-note">
+          Bonus work is supplementary to the featured project and is not counted as a
+          second portfolio project.
+        </p>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="container contact-panel">
+        <div>
+          <p class="eyebrow">Contact</p>
+          <h2>Let’s make data make sense.</h2>
+        </div>
+        <div class="contact-copy">
+          <p>
+            For questions about the analysis, the repository, or future coursework,
+            email me or find my work on GitHub.
+          </p>
+          <div class="contact-links">
+            <a class="button button-primary" href="mailto:mc65958@um.edu.mo">mc65958@um.edu.mo</a>
+            <a class="button" href="https://github.com/MoZengYe" target="_blank" rel="noopener noreferrer">GitHub profile ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <p>© <span id="year">2026</span> Mo Zengye. Built with semantic HTML, CSS, and a small amount of JavaScript.</p>
+      <p>
+        Data: Gapminder panel via the
+        <a href="https://github.com/jennybc/gapminder" target="_blank" rel="noopener noreferrer">gapminder</a>
+        package (CC0), with attribution to
+        <a href="https://www.gapminder.org/data/" target="_blank" rel="noopener noreferrer">Gapminder.org</a>
+        (CC BY 4.0). No personal or restricted data are included.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.getElementById("theme-toggle");
+      const icon = document.getElementById("theme-icon");
+      const savedTheme = localStorage.getItem("portfolio-theme");
+      const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      let theme = savedTheme || preferredTheme;
+
+      function paintButton() {
+        const isDark = theme === "dark";
+        toggle.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+        icon.innerHTML = isDark
+          ? '<circle cx="12" cy="12" r="4.2"></circle><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>'
+          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+      }
+
+      function applyTheme() {
+        root.setAttribute("data-theme", theme);
+        paintButton();
+      }
+
+      toggle.addEventListener("click", function () {
+        theme = theme === "dark" ? "light" : "dark";
+        localStorage.setItem("portfolio-theme", theme);
+        applyTheme();
+      });
+
+      applyTheme();
+      document.getElementById("year").textContent = new Date().getFullYear();
+    })();
+  </script>
+</body>
+</html>
